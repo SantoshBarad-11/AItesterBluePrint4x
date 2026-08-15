@@ -1,0 +1,33 @@
+# Node
+node_modules/
+dist/
+build/
+
+# Java / Maven
+target/
+
+# Playwright
+test-results/
+playwright-report/
+blob-report/
+
+# Python
+__pycache__/
+*.pyc
+
+# IDE
+.vscode/
+.idea/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Local config / environment
+.env
+.env.*
+.local
+.claude/
+.commandcode/
+.agents/
