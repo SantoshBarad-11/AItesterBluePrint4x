@@ -27,6 +27,7 @@ Thumbs.db
 # Local config / environment
 .env
 .env.*
+!.env.example
 .local
 .claude/
 .commandcode/
