@@ -1,0 +1,80 @@
+# QABuddy.ai - production stack for a DigitalOcean droplet / any VPS.
+#
+#   cd docker && docker compose up -d --build
+#
+# The backend runs the embedding and reranking models on CPU, which is sized for
+# this corpus (~1k chunks now, low thousands at 5,000 test cases). Qdrant keeps
+# its data in a named volume so `docker compose down` does not lose the index.
+#
+# NOT YET VERIFIED: Docker is not installed on the development machine, so this
+# file has never been built. Expect one debugging pass on the droplet.
+
+services:
+  qdrant:
+    image: qdrant/qdrant:latest
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:6333:6333"
+    volumes:
+      - qdrant_data:/qdrant/storage
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c ':> /dev/tcp/127.0.0.1/6333' || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  qabuddy:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      - qdrant
+    # The generation key, the access token and any model overrides come from the
+    # host file. Explicit `environment` entries below win over it.
+    env_file:
+      - ../backend/.env
+    environment:
+      QDRANT_MODE: server
+      QDRANT_URL: http://qdrant:6333
+      HOST: 0.0.0.0
+      PORT: "8012"
+      EMBEDDING_MODEL: BAAI/bge-m3
+      RERANKER_MODEL: BAAI/bge-reranker-v2-m3
+      HF_HOME: /models
+      # Phase 2 runs inside the single API process (see the Dockerfile comment).
+      SCHEDULER_ENABLED: "true"
+      INGEST_INTERVAL_MINUTES: "60"
+      # REQUIRED before exposing this to anything but localhost - without it every
+      # /api route is open, and the index holds PRDs, bug history and source code.
+      # Set QABUDDY_API_TOKEN in backend/.env.
+      #
+      # When the UI is served from elsewhere (the Vercel deployment), also set
+      # CORS_ORIGINS in backend/.env to that https origin, or the browser will
+      # refuse the response. Same-host deploys need nothing here.
+    volumes:
+      - ../Data:/app/Data:ro
+      - model_cache:/models
+      - app_state:/app/backend/.data
+    ports:
+      - "127.0.0.1:8012:8012"
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - qabuddy
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  qdrant_data:
+  model_cache:
+  app_state:
+  caddy_data:
+  caddy_config:

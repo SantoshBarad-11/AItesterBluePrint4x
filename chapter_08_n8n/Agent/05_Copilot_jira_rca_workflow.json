@@ -1,0 +1,411 @@
+{
+  "name": "Jira Production RCA → Google Sheets Register",
+  "nodes": [
+    {
+      "id": "jiraTrigger",
+      "name": "Jira Trigger",
+      "type": "n8n-nodes-base.jiraTrigger",
+      "typeVersion": 1,
+      "position": [240, 200],
+      "parameters": {
+        "event": "issue_created_updated",
+        "additionalFields": {}
+      },
+      "credentials": {
+        "jiraApi": {
+          "id": "__JIRA_CREDENTIAL_ID__",
+          "name": "__JIRA_CREDENTIAL_NAME__"
+        }
+      }
+    },
+    {
+      "id": "extractJiraKey",
+      "name": "Extract Jira Key",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 2,
+      "position": [440, 200],
+      "parameters": {
+        "keepOnlySet": false,
+        "values": {
+          "string": [
+            {
+              "name": "jiraKey",
+              "value": "={{ $json.key }}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "jiraJqlSearch",
+      "name": "Jira JQL Search",
+      "type": "n8n-nodes-base.jira",
+      "typeVersion": 2,
+      "position": [640, 200],
+      "parameters": {
+        "operation": "search",
+        "searchBy": "jql",
+        "jql": "={{ 'issuekey = \"' + $json.jiraKey + '\"' }}",
+        "additionalFields": {
+          "maxResults": 1
+        }
+      },
+      "credentials": {
+        "jiraApi": {
+          "id": "__JIRA_CREDENTIAL_ID__",
+          "name": "__JIRA_CREDENTIAL_NAME__"
+        }
+      }
+    },
+    {
+      "id": "isProductionBug",
+      "name": "Is Production Bug?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [840, 200],
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.issues[0].fields.issuetype.name }}",
+              "operation": "equal",
+              "value2": "Bug"
+            },
+            {
+              "value1": "={{ $json.issues[0].fields.environment || $json.issues[0].fields.customfield_environment || '' }}",
+              "operation": "contains",
+              "value2": "Production"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "stopNonProd",
+      "name": "Stop Non-Prod",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [1040, 320],
+      "parameters": {}
+    },
+    {
+      "id": "normalizeJiraData",
+      "name": "Normalize Jira Data",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1040, 80],
+      "parameters": {
+        "language": "javascript",
+        "code": "const issue = items[0].json.issues[0];\nconst f = issue.fields || {};\n\nfunction val(v, fallback = 'Not provided') {\n  if (v === null || v === undefined || v === '') return fallback;\n  return v;\n}\n\nreturn [\n  {\n    json: {\n      jiraKey: issue.key || 'Not provided',\n      jiraSummary: val(f.summary),\n      issueType: val(f.issuetype && f.issuetype.name),\n      jiraStatus: val(f.status && f.status.name),\n      existingPriority: val(f.priority && f.priority.name),\n      environment: val(f.environment || f.customfield_environment),\n      affectedVersion: val((f.versions && f.versions.map(v => v.name).join(', ')) || 'None'),\n      fixVersion: val((f.fixVersions && f.fixVersions.map(v => v.name).join(', ')) || 'None'),\n      description: val(f.description),\n      comments: val(f.comment && f.comment.comments && f.comment.comments.map(c => c.body).join('\\n---\\n')), \n      acceptanceCriteria: val(f.customfield_acceptanceCriteria),\n      reproductionSteps: val(f.customfield_reproSteps),\n      expectedResult: val(f.customfield_expectedResult),\n      actualResult: val(f.customfield_actualResult),\n      errorMessageLogs: val(f.customfield_errorMessage || f.customfield_logs),\n      businessImpact: val(f.customfield_businessImpact),\n      technicalImpact: val(f.customfield_technicalImpact),\n      userImpactBlastRadius: val(f.customfield_userImpact),\n      createdDate: val(f.created),\n      updatedDate: val(f.updated)\n    }\n  }\n];"
+      }
+    },
+    {
+      "id": "aiRcaAgent",
+      "name": "AI RCA Agent",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 2,
+      "position": [1240, 80],
+      "parameters": {
+        "url": "https://__YOUR_LLM_ENDPOINT__/v1/chat/completions",
+        "method": "POST",
+        "jsonParameters": true,
+        "options": {
+          "timeout": 60000
+        },
+        "body": {
+          "model": "__YOUR_MODEL_NAME__",
+          "messages": [
+            {
+              "role": "system",
+              "content": "You are a Senior QA RCA Specialist. You MUST be evidence-driven and MUST NOT invent root causes, logs, user counts, business impact, environment, reproduction steps, or workarounds. If information is missing, use 'Not provided' or 'Unknown'. Decide RCA eligibility and then either perform a full RCA or mark Insufficient Evidence.\nReturn ONLY valid JSON in this exact structure:\n{\n  \"jiraKey\": \"\",\n  \"jiraSummary\": \"\",\n  \"issueType\": \"\",\n  \"jiraStatus\": \"\",\n  \"existingPriority\": \"\",\n  \"environment\": \"\",\n  \"affectedVersion\": \"\",\n  \"fixVersion\": \"\",\n  \"rcaStatus\": \"\",\n  \"rcaEligibility\": \"\",\n  \"problemFailureObserved\": \"\",\n  \"expectedResult\": \"\",\n  \"actualResult\": \"\",\n  \"reproductionSteps\": \"\",\n  \"errorMessageLogs\": \"\",\n  \"immediateCause\": \"\",\n  \"rootCause\": \"\",\n  \"rootCauseCategory\": \"\",\n  \"affectedLayer\": \"\",\n  \"contributingFactors\": \"\",\n  \"trigger\": \"\",\n  \"detectionGap\": \"\",\n  \"processGap\": \"\",\n  \"businessImpact\": \"\",\n  \"technicalImpact\": \"\",\n  \"userImpactBlastRadius\": \"\",\n  \"workaround\": \"\",\n  \"fiveWhys\": \"\",\n  \"correctiveAction\": \"\",\n  \"preventiveAction\": \"\",\n  \"validationMethod\": \"\",\n  \"regressionTestRecommendation\": \"\",\n  \"missingInformation\": \"\",\n  \"assumptions\": \"\",\n  \"confidence\": \"\",\n  \"recommendedAction\": \"\",\n  \"rcaOwner\": \"\",\n  \"rcaDueDate\": \"\",\n  \"rcaClosureStatus\": \"\",\n  \"rcaDate\": \"\",\n  \"lastUpdated\": \"\"\n}\nRCA Eligibility must be READY_FOR_RCA or INSUFFICIENT_EVIDENCE. RCA Status must be one of: RCA Completed, RCA In Progress, Insufficient Evidence, Awaiting Information, RCA Closed.\nIf evidence is insufficient, set RCA Status = Insufficient Evidence, RCA Eligibility = INSUFFICIENT_EVIDENCE, Root Cause = 'Not established', Immediate Cause = 'Not established', Confidence = 'Low', and list missing information.\nNever output markdown, only JSON."
+            },
+            {
+              "role": "user",
+              "content": "Jira RCA input:\\n{{ JSON.stringify($json, null, 2) }}"
+            }
+          ],
+          "temperature": 0.2
+        }
+      }
+    },
+    {
+      "id": "parseAiJson",
+      "name": "Parse AI JSON",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1440, 80],
+      "parameters": {
+        "language": "javascript",
+        "code": "const raw = items[0].json;\nconst content = raw.choices ? raw.choices[0].message.content : raw.content;\nlet rca;\ntry {\n  rca = JSON.parse(content);\n} catch (e) {\n  rca = {\n    jiraKey: raw.jiraKey || 'Not provided',\n    jiraSummary: raw.jiraSummary || 'Not provided',\n    issueType: raw.issueType || 'Not provided',\n    jiraStatus: raw.jiraStatus || 'Not provided',\n    existingPriority: raw.existingPriority || 'Not provided',\n    environment: raw.environment || 'Not provided',\n    affectedVersion: raw.affectedVersion || 'Not provided',\n    fixVersion: raw.fixVersion || 'Not provided',\n    rcaStatus: 'RCA In Progress',\n    rcaEligibility: 'INSUFFICIENT_EVIDENCE',\n    problemFailureObserved: 'AI parsing failed',\n    expectedResult: 'Not provided',\n    actualResult: 'Not provided',\n    reproductionSteps: 'Not provided',\n    errorMessageLogs: 'Not provided',\n    immediateCause: 'Not established',\n    rootCause: 'Not established',\n    rootCauseCategory: 'Unknown / Insufficient Evidence',\n    affectedLayer: 'Unknown',\n    contributingFactors: 'Not provided',\n    trigger: 'Not provided',\n    detectionGap: 'Not provided',\n    processGap: 'Not provided',\n    businessImpact: 'Not provided',\n    technicalImpact: 'Not provided',\n    userImpactBlastRadius: 'Not provided',\n    workaround: 'Not provided',\n    fiveWhys: 'Insufficient evidence to determine.',\n    correctiveAction: 'Not provided',\n    preventiveAction: 'Not provided',\n    validationMethod: 'Not provided',\n    regressionTestRecommendation: 'Not provided',\n    missingInformation: 'AI output not parseable',\n    assumptions: 'Not provided',\n    confidence: 'Low',\n    recommendedAction: 'Review AI failure and rerun RCA manually',\n    rcaOwner: 'Not provided',\n    rcaDueDate: 'Not provided',\n    rcaClosureStatus: 'RCA In Progress',\n    rcaDate: new Date().toISOString(),\n    lastUpdated: new Date().toISOString()\n  };\n}\nfor (const k of Object.keys(rca)) {\n  if (rca[k] === null || rca[k] === undefined || rca[k] === '') {\n    rca[k] = 'Not provided';\n  }\n}\nreturn [{ json: rca }];"
+      }
+    },
+    {
+      "id": "lookupInSheet",
+      "name": "Check Jira Key in Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 3,
+      "position": [1640, 80],
+      "parameters": {
+        "operation": "lookup",
+        "sheetId": "405741319",
+        "range": "RCA Register!A2:AO10000",
+        "lookupColumn": "A",
+        "lookupValue": "={{ $json.jiraKey }}",
+        "returnAllMatches": false
+      },
+      "credentials": {
+        "googleSheetsOAuth2": {
+          "id": "__GSHEETS_CREDENTIAL_ID__",
+          "name": "__GSHEETS_CREDENTIAL_NAME__"
+        }
+      }
+    },
+    {
+      "id": "ifExistingRow",
+      "name": "IF Existing Row?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [1840, 80],
+      "parameters": {
+        "conditions": {
+          "number": [
+            {
+              "value1": "={{ $json.rowIndex || 0 }}",
+              "operation": "larger",
+              "value2": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "updateRow",
+      "name": "Update Existing Row",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 3,
+      "position": [2040, 40],
+      "parameters": {
+        "operation": "update",
+        "sheetId": "405741319",
+        "range": "={{ 'RCA Register!A' + $json.rowIndex + ':AO' + $json.rowIndex }}",
+        "options": {
+          "valueInputMode": "USER_ENTERED"
+        },
+        "data": "={{ [[\n  $json.jiraKey,\n  $json.jiraSummary,\n  $json.issueType,\n  $json.jiraStatus,\n  $json.existingPriority,\n  $json.environment,\n  $json.affectedVersion,\n  $json.fixVersion,\n  $json.rcaStatus,\n  $json.rcaEligibility,\n  $json.problemFailureObserved,\n  $json.expectedResult,\n  $json.actualResult,\n  $json.reproductionSteps,\n  $json.errorMessageLogs,\n  $json.immediateCause,\n  $json.rootCause,\n  $json.rootCauseCategory,\n  $json.affectedLayer,\n  $json.contributingFactors,\n  $json.trigger,\n  $json.detectionGap,\n  $json.processGap,\n  $json.businessImpact,\n  $json.technicalImpact,\n  $json.userImpactBlastRadius,\n  $json.workaround,\n  $json.fiveWhys,\n  $json.correctiveAction,\n  $json.preventiveAction,\n  $json.validationMethod,\n  $json.regressionTestRecommendation,\n  $json.missingInformation,\n  $json.assumptions,\n  $json.confidence,\n  $json.recommendedAction,\n  $json.rcaOwner,\n  $json.rcaDueDate,\n  $json.rcaClosureStatus,\n  $json.rcaDate,\n  $json.lastUpdated\n]] }}"
+      },
+      "credentials": {
+        "googleSheetsOAuth2": {
+          "id": "__GSHEETS_CREDENTIAL_ID__",
+          "name": "__GSHEETS_CREDENTIAL_NAME__"
+        }
+      }
+    },
+    {
+      "id": "appendRow",
+      "name": "Append New Row",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 3,
+      "position": [2040, 120],
+      "parameters": {
+        "operation": "append",
+        "sheetId": "405741319",
+        "range": "RCA Register!A2:AO2",
+        "options": {
+          "valueInputMode": "USER_ENTERED"
+        },
+        "data": "={{ [[\n  $json.jiraKey,\n  $json.jiraSummary,\n  $json.issueType,\n  $json.jiraStatus,\n  $json.existingPriority,\n  $json.environment,\n  $json.affectedVersion,\n  $json.fixVersion,\n  $json.rcaStatus,\n  $json.rcaEligibility,\n  $json.problemFailureObserved,\n  $json.expectedResult,\n  $json.actualResult,\n  $json.reproductionSteps,\n  $json.errorMessageLogs,\n  $json.immediateCause,\n  $json.rootCause,\n  $json.rootCauseCategory,\n  $json.affectedLayer,\n  $json.contributingFactors,\n  $json.trigger,\n  $json.detectionGap,\n  $json.processGap,\n  $json.businessImpact,\n  $json.technicalImpact,\n  $json.userImpactBlastRadius,\n  $json.workaround,\n  $json.fiveWhys,\n  $json.correctiveAction,\n  $json.preventiveAction,\n  $json.validationMethod,\n  $json.regressionTestRecommendation,\n  $json.missingInformation,\n  $json.assumptions,\n  $json.confidence,\n  $json.recommendedAction,\n  $json.rcaOwner,\n  $json.rcaDueDate,\n  $json.rcaClosureStatus,\n  $json.rcaDate,\n  $json.lastUpdated\n]] }}"
+      },
+      "credentials": {
+        "googleSheetsOAuth2": {
+          "id": "__GSHEETS_CREDENTIAL_ID__",
+          "name": "__GSHEETS_CREDENTIAL_NAME__"
+        }
+      }
+    },
+    {
+      "id": "finalSummary",
+      "name": "Final Summary",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 2,
+      "position": [2240, 80],
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "jiraKey",
+              "value": "={{ $json.jiraKey }}"
+            },
+            {
+              "name": "productionBugDetected",
+              "value": "Yes"
+            },
+            {
+              "name": "jiraRetrieved",
+              "value": "Yes"
+            },
+            {
+              "name": "rcaStatus",
+              "value": "={{ $json.rcaStatus }}"
+            },
+            {
+              "name": "rcaEligibility",
+              "value": "={{ $json.rcaEligibility }}"
+            },
+            {
+              "name": "rootCause",
+              "value": "={{ $json.rootCause }}"
+            },
+            {
+              "name": "confidence",
+              "value": "={{ $json.confidence }}"
+            },
+            {
+              "name": "excelAction",
+              "value": "={{ $node[\"ifExistingRow\"].context.data && $node[\"ifExistingRow\"].context.data.excelAction || 'Created/Updated' }}"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Jira Trigger": {
+      "main": [
+        [
+          {
+            "node": "Extract Jira Key",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Jira Key": {
+      "main": [
+        [
+          {
+            "node": "Jira JQL Search",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Jira JQL Search": {
+      "main": [
+        [
+          {
+            "node": "Is Production Bug?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Production Bug?": {
+      "main": [
+        [
+          {
+            "node": "Normalize Jira Data",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Stop Non-Prod",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Jira Data": {
+      "main": [
+        [
+          {
+            "node": "AI RCA Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI RCA Agent": {
+      "main": [
+        [
+          {
+            "node": "Parse AI JSON",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse AI JSON": {
+      "main": [
+        [
+          {
+            "node": "Check Jira Key in Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Jira Key in Sheet": {
+      "main": [
+        [
+          {
+            "node": "IF Existing Row?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF Existing Row?": {
+      "main": [
+        [
+          {
+            "node": "Update Existing Row",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Append New Row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Existing Row": {
+      "main": [
+        [
+          {
+            "node": "Final Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append New Row": {
+      "main": [
+        [
+          {
+            "node": "Final Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {},
+  "versionId": "__VERSION_ID__"
+}

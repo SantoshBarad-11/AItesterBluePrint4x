@@ -1,0 +1,201 @@
+{
+  "name": "02_Create_Jira_Ticket_AIAgent",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Trigger",
+        "height": 304,
+        "width": 288
+      },
+      "id": "7347cc36-e6b0-4553-8838-6ae5ed0d3581",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -944,
+        -240
+      ]
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "Create a Jira ticket by using the tool called \"Create an issue in Jira Software\". Based on what the user says in the chat, generate a concise Summary and a detailed Description for the ticket.\n\n"
+        }
+      },
+      "id": "fa11b044-64e9-4533-93d0-fc28e8f24f59",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -576,
+        -224
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "id": "a2d08155-01a2-4499-98fd-5a9e582cfad9",
+      "name": "Brain",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -576,
+        -64
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "kOwMhRxcrda0m77U",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "69d5d43c-5133-4f76-9249-70505d0261b9",
+      "name": "Simple Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        -496,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "public": true,
+        "options": {}
+      },
+      "id": "21009c67-c9c0-4926-90cf-d6e790ba503b",
+      "name": "When chat message received",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -880,
+        -128
+      ],
+      "webhookId": "26ee47b3-7bdf-4f42-90e4-44afe772a629"
+    },
+    {
+      "parameters": {
+        "content": "## Action\n\n",
+        "height": 384,
+        "width": 512,
+        "color": 6
+      },
+      "id": "d381a903-030a-4fa9-a3da-8e6f86f8bb52",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -608,
+        -256
+      ]
+    },
+    {
+      "parameters": {
+        "project": {
+          "__rl": true,
+          "value": "10001",
+          "mode": "list",
+          "cachedResultName": "QA Testing"
+        },
+        "issueType": {
+          "__rl": true,
+          "value": "10009",
+          "mode": "list",
+          "cachedResultName": "Story"
+        },
+        "summary": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Summary', `A short single-line ticket title, max 255 characters`, 'string') }}",
+        "additionalFields": {
+          "description": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Description', `Detailed ticket description, requirements and context`, 'string') }}"
+        }
+      },
+      "id": "3944b9e7-acb8-4a41-a9e6-91cd71b4ff1c",
+      "name": "Create an issue in Jira Software",
+      "type": "n8n-nodes-base.jiraTool",
+      "typeVersion": 1,
+      "position": [
+        -384,
+        -96
+      ],
+      "credentials": {
+        "jiraSoftwareCloudApi": {
+          "id": "QqGlUliWG1fSi1X9",
+          "name": "Jira SW Cloud account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Brain": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        []
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create an issue in Jira Software": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "c784a731-5137-4c5b-abf4-b6ea06037cc3",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "4ca95f3fa67ea96eeb4a12b4214156dc0cafab38543f8b23440af7cf7b21e16b"
+  },
+  "nodeGroups": [],
+  "id": "zzduFsEOHdPO1DN2",
+  "tags": []
+}

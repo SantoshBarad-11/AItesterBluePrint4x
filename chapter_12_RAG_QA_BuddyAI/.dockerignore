@@ -1,0 +1,24 @@
+# Build context is the chapter root (see docker-compose.yml), so this keeps the
+# image free of virtualenvs, the vector store, node_modules and - importantly -
+# backend/.env, which holds the generation API key and the access token.
+
+.git/
+**/__pycache__/
+**/*.pyc
+
+backend/.venv/
+backend/.data/
+backend/.env
+backend/tests/
+backend/pytest.ini
+backend/conftest.py
+
+frontend/node_modules/
+frontend/dist/
+
+# Data is mounted as a volume at run time instead of baked into the image.
+Data/
+docker/volumes/
+tests/
+*.md
+*.snapshot

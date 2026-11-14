@@ -1,0 +1,13 @@
+# QABuddy.ai - internal only. Replace the site address with your droplet's DNS
+# name and Caddy fetches a Let's Encrypt certificate automatically.
+#
+# qabuddy.example.com {
+#     encode gzip
+#     reverse_proxy qabuddy:8012
+# }
+#
+# Until DNS is ready, this serves plain HTTP on the droplet IP:
+:80 {
+    encode gzip
+    reverse_proxy qabuddy:8012
+}

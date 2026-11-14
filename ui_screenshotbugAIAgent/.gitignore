@@ -1,0 +1,8 @@
+# Vercel
+.vercel/
+
+# Local secrets - never commit tokens or env files
+.env
+.env.*
+!.env.example
+.vercel

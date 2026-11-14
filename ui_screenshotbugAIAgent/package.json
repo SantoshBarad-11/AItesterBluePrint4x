@@ -1,0 +1,14 @@
+{
+  "name": "ui-screenshotbugaiagent",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "AITester4x light-mode front end for the n8n Screenshot to Bug Reporter workflow (08_screenshot_Bugreporter_AIAgent_CheckField_UI).",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "vercel dev",
+    "deploy": "vercel deploy --prod"
+  }
+}

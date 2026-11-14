@@ -1,0 +1,152 @@
+[
+  {
+    "question": "Why is testLoginPositiveVWO flaky and what is the proposed fix?",
+    "source": "jira",
+    "expect": ["QAB-102", "waitJVM", "flaky"]
+  },
+  {
+    "question": "What did the CI login failure investigation conclude about the egress IP?",
+    "source": "jira",
+    "expect": ["QAB-101", "allowlist"]
+  },
+  {
+    "question": "Which bug was raised for checkout failing with two products in parallel sessions?",
+    "source": "jira",
+    "expect": ["QAB-103", "parallel", "cart"]
+  },
+  {
+    "question": "What is the login failure bug reported against app.vwo.com with valid credentials?",
+    "source": "jira",
+    "expect": ["VWO-26", "app.vwo.com"]
+  },
+  {
+    "question": "How does LoginPage log in with valid credentials?",
+    "source": "code",
+    "expect": ["loginToVWOLoginValidCreds", "LoginPage"]
+  },
+  {
+    "question": "Where is the dashboard header waited for after login?",
+    "source": "code",
+    "expect": ["loggedInUserName", "DashBoardPage"]
+  },
+  {
+    "question": "What element does WaitHelpers wait for when it checks visibility?",
+    "source": "code",
+    "expect": ["WaitHelpers", "visibilityOfElement"]
+  },
+  {
+    "question": "Which locator does the login page use for the password field?",
+    "source": "code",
+    "expect": ["login-password", "password"]
+  },
+  {
+    "question": "Which login test cases are not automated yet?",
+    "source": "testcases",
+    "expect": ["TC-LOGIN-003", "TC-LOGIN-004"]
+  },
+  {
+    "question": "Is there any test coverage for heatmaps?",
+    "source": "testcases",
+    "expect": ["TC-HEAT", "heatmap"]
+  },
+  {
+    "question": "Which modules have no automated test cases at all?",
+    "source": "testcases",
+    "expect": ["TC-HEAT", "TC-SESS", "TC-SHOP", "heatmap", "session-recording", "shopify"]
+  },
+  {
+    "question": "What is the expected result of the login health check CI test case?",
+    "source": "testcases",
+    "expect": ["TC-CI-001", "health check"]
+  },
+  {
+    "question": "Why did the Selenium regression build 142 fail?",
+    "source": "jenkins",
+    "expect": ["142", "TimeoutException", "testLoginPositiveVWO"]
+  },
+  {
+    "question": "What exception is thrown when the dashboard does not render during the login test?",
+    "source": "jenkins",
+    "expect": ["TimeoutException", "h6"]
+  },
+  {
+    "question": "How many tests ran and how many failed in the vwo selenium regression build?",
+    "source": "jenkins",
+    "expect": ["Tests run", "142"]
+  },
+  {
+    "question": "What does the CI pipeline do before running the Selenium suite?",
+    "source": "lucid",
+    "expect": ["CI_Test_Pipeline", "health check", "Checkout"]
+  },
+  {
+    "question": "Which CI agents and egress IP are used for the regression jobs?",
+    "source": "lucid",
+    "expect": ["ci-agent-gcp", "35.200.14.7"]
+  },
+  {
+    "question": "What states does the login authentication flowchart include for a blocked IP?",
+    "source": "lucid",
+    "expect": ["Login_Authentication_Flow", "IP", "blocked"]
+  },
+  {
+    "question": "What was decided about the login health check stage in the standup?",
+    "source": "meeting",
+    "expect": ["health check", "standup", "Daily_Standup"]
+  },
+  {
+    "question": "Which coverage gaps were raised in the daily standup?",
+    "source": "meeting",
+    "expect": ["heatmap", "Shopify", "session recording", "Kiran"]
+  },
+  {
+    "question": "What happened in the sprint 15 QA planning meeting?",
+    "source": "meeting",
+    "expect": ["Sprint_15", "planning"]
+  },
+  {
+    "question": "What are the company automation coding standards for page objects?",
+    "source": "company_docs",
+    "expect": ["Automation_Coding_Standards", "page object"]
+  },
+  {
+    "question": "What is the process for raising and triaging a bug in the QA handbook?",
+    "source": "company_docs",
+    "expect": ["QA_Process_Handbook", "bug"]
+  },
+  {
+    "question": "What is covered in the QA onboarding guide for the first week?",
+    "source": "company_docs",
+    "expect": ["QA_Onboarding_Guide", "first week"]
+  },
+  {
+    "question": "What does the product requirements document say about heatmaps?",
+    "source": "prd",
+    "expect": ["PRD", "heatmap"]
+  },
+  {
+    "question": "What are the requirements for session recordings redacting personal data?",
+    "source": "prd",
+    "expect": ["PRD", "session recording"]
+  },
+  {
+    "question": "What is the acceptance criteria for the AB test lifecycle in the PRD?",
+    "source": "prd",
+    "expect": ["PRD", "experiment", "test"]
+  },
+  {
+    "question": "Which rules apply before a flaky test is quarantined?",
+    "source": "mixed",
+    "expect": ["flaky", "quarantine"]
+  },
+  {
+    "question": "What is the difference between the normal POM and the improved POM login tests?",
+    "source": "code",
+    "expect": ["Prop_Improved_POM", "Normal_POM"]
+  },
+  {
+    "question": "Which Playwright tests exist in the advance Playwright framework?",
+    "source": "code",
+    "expect": ["AdvancePlaywrightFramework1x", "playwright", "spec"]
+  }
+]

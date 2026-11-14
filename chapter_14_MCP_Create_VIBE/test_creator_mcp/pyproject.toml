@@ -1,0 +1,19 @@
+[project]
+name = "testcreator-mcp"
+version = "0.1.0"
+description = "Read-only MCP tools over the VWO 5,000-case regression suite"
+requires-python = ">=3.10"
+dependencies = ["fastmcp>=3.0"]
+
+[project.scripts]
+testcreator-mcp = "server:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+py-modules = ["server", "tcdata", "tcquery"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

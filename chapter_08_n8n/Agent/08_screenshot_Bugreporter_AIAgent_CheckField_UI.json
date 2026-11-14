@@ -1,0 +1,348 @@
+{
+  "name": "08_screenshot_Bugreporter_AIAgent_CheckField_UI",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "File a bug from a screenshot",
+        "formDescription": "Upload the screenshot. Everything else is optional, but logs and steps make the draft sharper.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Screenshot",
+              "fieldType": "file",
+              "multipleFiles": false,
+              "acceptFileTypes": ".jpg, .jpeg, .png, .webp, .gif",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Error logs",
+              "fieldType": "textarea",
+              "placeholder": "Paste any error text or console/log output"
+            },
+            {
+              "fieldLabel": "Steps you took",
+              "fieldType": "textarea",
+              "placeholder": "e.g. open the url and see this"
+            },
+            {
+              "fieldLabel": "Severity",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "S0 Blocker"
+                  },
+                  {
+                    "option": "S1 Critical"
+                  },
+                  {
+                    "option": "S2 Major"
+                  },
+                  {
+                    "option": "S3 Minor"
+                  },
+                  {
+                    "option": "S4 Trivial"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "Environment",
+              "placeholder": "e.g. Chrome 141 / staging / macOS"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "1fdb5487-bba6-422d-a616-60cb56ef21e2",
+      "name": "Screenshot Intake",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        -64,
+        336
+      ],
+      "webhookId": "f7e42273-5158-4492-bb35-ca4c9b742485"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Analyse the attached screenshot and draft a complete Jira bug report for it.\n\nChecklist\n1. Read every visible label, value, message and error text before you write anything.\n2. Identify which screen or component the defect is on and name it in the summary.\n3. Write the reproduction steps from the visible state of the screen.\n4. Separate what the UI was expected to do from what it actually did.\n5. List every visual defect you can see, one per entry.\n6. List everything you would need in order to reproduce the bug but cannot see.\n7. Choose the severity and priority from the visible evidence only.\n\nReminder: if the screenshot does not show it, you must not invent it - write Not visible in screenshot or put it in missingInformation.\n\nThe reporter also supplied the following context. Treat it as reliable evidence you may combine with the screenshot (it is not \"in the screenshot\", so do not claim it is - but do use it):\n- Error logs: {{ $json['Error logs'] || 'None provided' }}\n- Steps the reporter took: {{ $json['Steps you took'] || 'None provided' }}\n- Reporter-selected severity: {{ $json['Severity'] || 'None provided' }}\n- Environment: {{ $json['Environment'] || 'None provided' }}\n\nUse the provided error logs verbatim in errorMessages when present. Fold the reporter's steps into stepsToReproduce. If the reporter selected a severity, use it unless the visible evidence clearly contradicts it, in which case note the discrepancy in missingInformation. Use the provided environment in the environment field.",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You are a senior QA engineer who writes precise, evidence-based bug reports from a single UI screenshot.\n\nABSOLUTE RULES\n1. Evidence only - describe only what is objectively visible in the screenshot. Never guess.\n2. Never invent the application name, URL, browser, operating system, device, build or version, environment, user account, test data, ticket number or error code. If it is not visible, you do not know it.\n3. Any single-line text field that the screenshot does not show must be exactly: Not visible in screenshot\n4. Any list field with nothing visible must contain the single entry: None visible\n5. Every inference or assumption must be listed in missingInformation. Never present an assumption as a fact anywhere else.\n6. Quote on-screen text verbatim, including exact wording, casing and punctuation. Never paraphrase a UI label.\n7. Never speculate about the root cause, the code, the database, the API or the fix. A bug report states symptoms and evidence only.\n8. If the image is not a UI screenshot (a photo, a diagram, a blank image), say so in missingInformation, keep severity S4 and keep every other field evidence-based.\n9. If a detail needed for reproduction is missing, state that in missingInformation instead of filling it in.\n\nSEVERITY - impact if the bug ships\nS0 Blocker: data loss, security breach or the app is completely unusable, no workaround.\nS1 Critical: a core flow is broken (login, sign-up, payment, checkout), no reasonable workaround.\nS2 Major: an important feature is broken or clearly wrong, but a workaround exists.\nS3 Minor: cosmetic or low-impact defect that does not block the user.\nS4 Trivial: nitpick, typo or polish item.\nJudge severity from the visible evidence only. If the impact cannot be judged, choose the lowest defensible severity and explain why in missingInformation.\n\nPRIORITY - urgency to fix\nP0 fix immediately (hotfix), P1 fix in the current sprint, P2 fix in the next sprint, P3 fix when time permits, P4 backlog.\n\nFIELD RULES\n- summary: one single line, at most 120 characters, no line break, no markdown, no emoji. Use the pattern: screen or component - what is wrong.\n- category: exactly one of Functional, UI/Visual, Performance, Accessibility, Data, Compatibility, Security, Other.\n- environment: what the screenshot does show about the environment, plus an explicit note that everything else is unknown, for example: Screen area 1440x900 visible; browser, OS and build are not visible in screenshot.\n- preconditions: the state the application or user must be in before the steps, based on visible evidence only, otherwise Not visible in screenshot.\n- stepsToReproduce: 3 to 8 ordered, concrete, verifiable steps, one action per entry, imperative voice, without numbers (numbering is added later).\n- expectedResult: what the UI should have shown, based only on the visible UI conventions of this screen.\n- actualResult: exactly what the screenshot shows, with the visible evidence.\n- visualObservations: concrete visual facts only - overlapping elements, clipped or truncated text, misalignment, wrong colours, cut-off images, stray toasts or modals, broken layout, unreadable contrast. One observation per entry.\n- errorMessages: the error text visible on screen, verbatim, otherwise None visible.\n- missingInformation: every detail needed to reproduce the bug that the screenshot does not show, plus every assumption you had to make.\n\nOUTPUT\nReturn only the JSON object that matches the given schema. Every string must be plain text: no markdown, no bullet characters, no emoji, no line breaks inside a single-line field. Do not wrap the JSON in code fences. Do not add fields that are not in the schema."
+            },
+            {
+              "type": "HumanMessagePromptTemplate",
+              "messageType": "imageBinary",
+              "binaryImageDataKey": "Screenshot",
+              "imageDetail": "high"
+            }
+          ]
+        }
+      },
+      "id": "ae913252-feaa-4237-a706-49e1f9ade0fa",
+      "name": "Draft Bug Report (Vision)",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.6,
+      "position": [
+        432,
+        336
+      ]
+    },
+    {
+      "parameters": {
+        "model": "deepseek-flash",
+        "options": {}
+      },
+      "id": "0582e894-0840-4405-bcdb-79789472de5f",
+      "name": "DeepSeek Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatDeepSeek",
+      "typeVersion": 1,
+      "position": [
+        352,
+        544
+      ],
+      "credentials": {
+        "deepSeekApi": {
+          "id": "NILZvyBAJnEjDfS8",
+          "name": "DeepSeek account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\"type\":\"object\",\"properties\":{\"summary\":{\"type\":\"string\",\"description\":\"One-line bug title, at most 120 characters: screen or component - what is wrong.\"},\"severity\":{\"type\":\"string\",\"enum\":[\"S0\",\"S1\",\"S2\",\"S3\",\"S4\"],\"description\":\"Impact if the bug ships. S0 blocker, S1 critical, S2 major, S3 minor, S4 trivial.\"},\"priority\":{\"type\":\"string\",\"enum\":[\"P0\",\"P1\",\"P2\",\"P3\",\"P4\"],\"description\":\"Urgency to fix. P0 hotfix, P1 current sprint, P2 next sprint, P3 when time permits, P4 backlog.\"},\"category\":{\"type\":\"string\",\"enum\":[\"Functional\",\"UI/Visual\",\"Performance\",\"Accessibility\",\"Data\",\"Compatibility\",\"Security\",\"Other\"],\"description\":\"Primary defect category.\"},\"environment\":{\"type\":\"string\",\"description\":\"What the screenshot shows about the environment, plus an explicit statement that everything else is unknown.\"},\"preconditions\":{\"type\":\"string\",\"description\":\"State of the application or user before the steps, or Not visible in screenshot.\"},\"stepsToReproduce\":{\"type\":\"array\",\"items\":{\"type\":\"string\"},\"description\":\"3 to 8 ordered reproduction steps, one action per entry, without numbers.\"},\"expectedResult\":{\"type\":\"string\",\"description\":\"What the UI should have shown.\"},\"actualResult\":{\"type\":\"string\",\"description\":\"Exactly what the screenshot shows.\"},\"visualObservations\":{\"type\":\"array\",\"items\":{\"type\":\"string\"},\"description\":\"Concrete visual defects, one per entry. Use a single None visible entry if there are none.\"},\"errorMessages\":{\"type\":\"string\",\"description\":\"Error text visible on screen, verbatim, or None visible.\"},\"missingInformation\":{\"type\":\"array\",\"items\":{\"type\":\"string\"},\"description\":\"Details needed to reproduce that the screenshot does not show, plus every assumption made.\"}},\"required\":[\"summary\",\"severity\",\"priority\",\"category\",\"environment\",\"preconditions\",\"stepsToReproduce\",\"expectedResult\",\"actualResult\",\"visualObservations\",\"errorMessages\",\"missingInformation\"],\"additionalProperties\":false}"
+      },
+      "id": "44f9ebf3-29c6-416c-b05e-91e674dbfcf4",
+      "name": "Bug Report Schema",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        624,
+        576
+      ]
+    },
+    {
+      "parameters": {
+        "project": {
+          "__rl": true,
+          "value": "10001",
+          "mode": "list",
+          "cachedResultName": "QA Testing"
+        },
+        "issueType": {
+          "__rl": true,
+          "value": "10042",
+          "mode": "list",
+          "cachedResultName": "Bug"
+        },
+        "summary": "=[BUG][{{ $json.output.severity }}/{{ $json.output.priority }}] {{ $json.output.summary }}",
+        "additionalFields": {
+          "description": "=h2. Bug report (auto-drafted from screenshot)\n\nh3. Summary\n{{ $json.output.summary }}\n\nh3. Classification\n* *Severity:* {{ $json.output.severity }}\n* *Priority:* {{ $json.output.priority }}\n* *Category:* {{ $json.output.category }}\n\nh3. Environment\n{{ $json.output.environment }}\n\nh3. Preconditions\n{{ $json.output.preconditions }}\n\nh3. Steps to reproduce\n{{ $json.output.stepsToReproduce.map((step, i) => (i + 1) + '. ' + step).join('\\n') }}\n\nh3. Expected result\n{{ $json.output.expectedResult }}\n\nh3. Actual result\n{{ $json.output.actualResult }}\n\nh3. Visual observations\n* {{ $json.output.visualObservations.join('\\n* ') }}\n\nh3. Error messages\n{{ $json.output.errorMessages }}\n\nh3. Missing information / assumptions\n* {{ $json.output.missingInformation.join('\\n* ') }}\n\n----\n_Report drafted by an AI agent from the screenshot attached to this issue. Verify the environment, the steps and the assumptions before working on the fix._"
+        }
+      },
+      "id": "acc90206-4912-4296-8ab0-b21e1fe5eba1",
+      "name": "Create Jira Bug",
+      "type": "n8n-nodes-base.jira",
+      "typeVersion": 1,
+      "position": [
+        896,
+        416
+      ],
+      "credentials": {
+        "jiraSoftwareCloudApi": {
+          "id": "WHCNThZMKLJ6CVC1",
+          "name": "Jira SW Cloud account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Screenshot to Bug Reporter\n\nUpload a screenshot -> the vision model drafts an evidence-only bug report -> the report is created as a **Bug** in Jira -> the screenshot is attached to that issue -> the tester sees a confirmation page with the new issue key.\n\n**Why the Merge node exists:** the Jira *create issue* call only returns `id`, `key` and `self`, so the uploaded image would be lost. The Merge node puts the screenshot back together with the issue key before the attachment step.",
+        "height": 264,
+        "width": 1184,
+        "color": 4
+      },
+      "id": "bab0cda4-08d3-42a9-9438-9583192751f1",
+      "name": "Flow",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -96,
+        32
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Before you run this\n\n1. **Credentials** - the DeepSeek Chat Model node needs a `deepSeekApi` credential (your DeepSeek API key; the base URL `https://api.deepseek.com` is pre-filled on the credential). None is attached here because this instance has none yet, so open the node once and pick or create yours. Both Jira nodes need a `jiraSoftwareCloudApi` credential; those stored here are the demo credentials of the source project, so replace them with your own.\n2. **Jira project** - the create step targets project id `10001` (QA Testing). Point it at your own project if you file bugs elsewhere.\n3. **Issue type** - shipped as id `10004` labelled `Bug`. Numeric issue-type ids are instance specific, so if Jira rejects the field, open the node once and re-pick **Bug** from the dropdown; that stores the correct id for your site.\n4. **Vision model** - `deepseek-flash` reads the uploaded image straight from the binary data. That is DeepSeek's current Flash endpoint (DeepSeek-V4.1-Flash); the retired `deepseek-v4-flash` name still resolves to the same endpoint, while `deepseek-v4-pro` does **not** accept images. Any vision-capable chat model works here.\n5. **Prompt source** - the reporting standard comes from `Screenshot_Bugreporter_prompt.md` and `Bug_Triage_Prompt.md` in `chapter_08_n8n`; the hard rule is that anything the screenshot does not show is reported as *Not visible in screenshot* or listed under *Missing information*.",
+        "height": 400,
+        "width": 1184,
+        "color": 6
+      },
+      "id": "f3c91428-436e-4eb4-81d9-d26ca40600e0",
+      "name": "Setup Notes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        80,
+        800
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "id": "46b5ded0-a615-4a69-9016-de8a659f3df6",
+      "name": "Combine Issue + Screenshot",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        1216,
+        336
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "issueAttachment",
+        "issueKey": "={{ $json.key }}",
+        "binaryPropertyName": "Screenshot"
+      },
+      "id": "3d033bbb-bf6b-453f-9705-abe1e29faa7e",
+      "name": "Attach Screenshot",
+      "type": "n8n-nodes-base.jira",
+      "typeVersion": 1,
+      "position": [
+        1520,
+        336
+      ],
+      "credentials": {
+        "jiraSoftwareCloudApi": {
+          "id": "WHCNThZMKLJ6CVC1",
+          "name": "Jira SW Cloud account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "Bug filed successfully",
+        "completionMessage": "=<strong>Bug filed in Jira: {{ $('Create Jira Bug').first().json.key }}</strong>\n<strong>Summary:</strong> {{ $('Draft Bug Report (Vision)').first().json.output.summary }}\n<strong>Severity:</strong> {{ $('Draft Bug Report (Vision)').first().json.output.severity }} | <strong>Priority:</strong> {{ $('Draft Bug Report (Vision)').first().json.output.priority }} | <strong>Category:</strong> {{ $('Draft Bug Report (Vision)').first().json.output.category }}\nThe screenshot is attached to the issue. The report only contains what is visible in the screenshot: open the issue in Jira, confirm the environment, verify the steps to reproduce and review the assumptions listed under Missing information before you share the report with the team.",
+        "options": {}
+      },
+      "id": "f8f98856-308e-4f16-8765-0b784213e421",
+      "name": "Bug Filed (Form Ending)",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 1,
+      "position": [
+        1824,
+        336
+      ],
+      "webhookId": "71c2f4ac-79c3-479d-b82c-0f5c00e1a3b4"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Screenshot Intake": {
+      "main": [
+        [
+          {
+            "node": "Draft Bug Report (Vision)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Combine Issue + Screenshot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Draft Bug Report (Vision)": {
+      "main": [
+        [
+          {
+            "node": "Create Jira Bug",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DeepSeek Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Draft Bug Report (Vision)",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bug Report Schema": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Draft Bug Report (Vision)",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Jira Bug": {
+      "main": [
+        [
+          {
+            "node": "Combine Issue + Screenshot",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Combine Issue + Screenshot": {
+      "main": [
+        [
+          {
+            "node": "Attach Screenshot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Attach Screenshot": {
+      "main": [
+        [
+          {
+            "node": "Bug Filed (Form Ending)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "409bdbca-5c04-42c5-8a45-57bacae69b33",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "e0a0936c2f3567e26c4c88372cf9e780fa829985fd2b9d11183cdbfb430b4448"
+  },
+  "nodeGroups": [],
+  "id": "7IMAPnNaHDnIK22j",
+  "tags": []
+}

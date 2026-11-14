@@ -1,0 +1,10 @@
+﻿# QABuddy.ai backend (chapter 12) - Phase 1
+fastapi
+uvicorn[standard]
+qdrant-client
+sentence-transformers
+pypdf
+openpyxl
+python-dotenv
+openai
+httpx

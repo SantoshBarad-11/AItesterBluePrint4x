@@ -1,0 +1,1 @@
+Can you give me a prompt where we will fetch from the jira ticket JQL? Jira will be triggered automatically when there is a production bug and will automatically add the RCA into an excel file with the same format as the template. can you give me a prompt which I will give the n8n to b uild it from the scratch.

@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>[#KAN-11] Dashboard Page: Implement UI, data integration, and tests</title>
+    <meta http-equiv="Content-Type" Content="application/vnd.ms-word; charset=UTF-8">
+        <style type="text/css">
+
+.tableBorder, .grid
+{
+    background-color: #fff;
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.tableBorder td, .grid td
+{
+    vertical-align: top;
+    padding: 2px;
+    border: 1px solid #ccc;
+}
+
+.noPadding
+{
+    padding: 0 !important;
+}
+
+h3 .subText
+{
+    font-size: 60%;
+    font-weight: normal;
+}
+
+.tabLabel
+{
+    font-weight: bold;
+    border: 1px solid #ccc;
+    border-bottom:none;
+    padding: 2px;
+    display: inline;
+}
+
+td.blank
+{
+    padding: 0;
+    margin: 0;
+}
+
+.blank td
+{
+    border: none;
+}
+
+#descriptionArea
+{
+    margin: 0;
+    padding: 2px;
+    border: 1px solid #ccc;
+}
+
+hr
+{
+    border-top:1px solid #aaa;
+}
+
+hr.fullcontent
+{
+  height: 15px;
+  padding: 10px 0;
+  background: #fff url('https://sanaitester4x.atlassian.net/images/icons/hr.gif') no-repeat scroll center;
+}
+
+</style>
+
+</head>
+<body>
+
+<table class="tableBorder" cellpadding="0" cellspacing="0" border="0" width="100%">
+    <tr>
+        <td bgcolor="#f0f0f0" width="100%" colspan="2" valign="top">
+                            <h3 class="formtitle">
+                        [KAN-11]&nbsp;<a href="https://sanaitester4x.atlassian.net/browse/KAN-11">Dashboard Page: Implement UI, data integration, and tests</a>
+            <span class="subText">
+               Created: 03/Sep/26                   &nbsp;Updated: 03/Sep/26
+
+                                            </span>
+            </h3>
+        </td>
+    </tr>
+    <tr>
+        <td width="20%"><b>Status:</b></td>
+        <td width="80%">In Progress</td>
+    </tr>
+    <tr>
+        <td width="20%"><b>Project:</b></td>
+        <td width="80%"><a href="https://sanaitester4x.atlassian.net/secure/BrowseProject.jspa?id=10001">QA Testing</a></td>
+    </tr>
+
+        <tr>
+            <td><b>Components:</b></td>
+            <td>
+                            None
+                </td>
+    </tr>
+    
+
+        <tr>
+            <td><b>Affects versions:</b></td>
+            <td>
+                            None
+                </td>
+    </tr>
+    
+
+        <tr>
+            <td><b>Fix versions:</b></td>
+            <td>
+                            None
+                </td>
+    </tr>
+    
+    
+    </table>
+
+<br />
+<table class="grid" cellpadding="0" cellspacing="0" border="0" width="100%">
+    <tr>
+        <td bgcolor="#f0f0f0" valign="top" width="20%">
+            <b>Type:</b>
+        </td>
+        <td bgcolor="#ffffff" valign="top"  width="30%" >
+            Story
+        </td>
+
+                    <td bgcolor="#f0f0f0">
+                <b>Priority:</b>
+            </td>
+            <td bgcolor="#ffffff" valign="top" nowrap>
+                Medium
+            </td>
+            </tr>
+    <tr>
+                        <td bgcolor="#f0f0f0" valign="top" width="20%">
+                <b>Reporter:</b>
+            </td>
+            <td bgcolor="#ffffff" valign="top"  width="30%" >
+                                        
+                
+        
+            <a class="user-hover" rel="712020:91368c5f-4cab-45f1-bcbf-cdd546d3fbed"
+                id="word_reporter_712020:91368c5f-4cab-45f1-bcbf-cdd546d3fbed"
+                href="https://sanaitester4x.atlassian.net/secure/ViewProfile.jspa?accountId=712020%3A91368c5f-4cab-45f1-bcbf-cdd546d3fbed">
+                    santosh barad
+                </a>
+
+                            </td>
+        
+                    <td bgcolor="#f0f0f0" width="20%">
+                <b>Assignee:</b>
+            </td>
+            <td bgcolor="#ffffff" valign="top" nowrap  width="30%" >
+                                    Unassigned
+                            </td>
+            </tr>
+    	<tr>
+		<td bgcolor="#f0f0f0" width="20%">
+			<b>Resolution:</b>
+		</td>
+		<td bgcolor="#ffffff" valign="top" width="30%" nowrap>
+            				Unresolved
+                    </td>
+                    <td bgcolor="#f0f0f0" width="20%">
+                <b>Votes:</b>
+            </td>
+            <td bgcolor="#ffffff" valign="top" width="30%" nowrap>
+                0
+            </td>
+        
+    </tr>
+    
+        <tr>
+        <td bgcolor="#f0f0f0" width="20%">
+            <b>Labels:</b>
+        </td>
+        <td id="labels-10053-value" class="value" bgcolor="#ffffff" valign="top" colspan="3" nowrap>
+                            None
+                    </td>
+    </tr>
+    
+    	<tr>
+        		<td bgcolor="#f0f0f0" width="20%"><b>Remaining Estimate:</b></td>
+        <td bgcolor="#ffffff" valign="top" nowrap width="80%" colspan="3">
+                            Not Specified
+            		</td>
+    </tr>
+    <tr>
+                <td bgcolor="#f0f0f0" width="20%"><b>Time Spent:</b></td>
+		<td bgcolor="#ffffff" valign="top" nowrap width="80%" colspan="3">
+                            Not Specified
+            		</td>
+	</tr>
+    <tr>
+                <td bgcolor="#f0f0f0" width="20%"><b>Original estimate:</b></td>
+		<td bgcolor="#ffffff" valign="top" nowrap width="80%" colspan="3">
+                            Not Specified
+            		</td>
+    </tr>
+    
+    </table>
+
+
+
+    <br />
+
+    	<table class="grid" cellpadding="0" cellspacing="0" border="0" width="100%">
+            
+
+        
+    
+
+
+    
+                        <tr>
+                <td bgcolor="#f0f0f0" width="20%" valign="top"><b>Rank:</b></td>
+                <td id="customfield_10019-10053-value" class="value" bgcolor="#ffffff" width="80%">      0|i0004f:
+  </td>
+            </tr>
+            </table>
+
+    <br/>
+
+    <table cellpadding="2" cellspacing="0" border="0" width="100%" align="center">
+    <tr>
+        <td bgcolor="#bbbbbb" width="1%" nowrap align="center">
+            &nbsp;<font color="#ffffff"><b>Description</b></font>&nbsp;
+        </td>
+        <td>&nbsp;</td>
+    </tr>
+    </table>
+
+    <table cellpadding="0" cellspacing="0" border="0" width="100%">
+    <tr>
+        <td id="descriptionArea">
+            <p>Background:<br/>
+Create a Dashboard page to display key metrics, recent activity, charts, and alerts upon user login. This ticket covers front-end implementation, integration with backend APIs, accessibility, responsive styling, and automated tests.</p>
+
+<p>Scope / Requirements:</p>
+<ul class="alternate" type="square">
+	<li>Implement responsive Dashboard page in the project frontend framework (React preferred).</li>
+	<li>Page structure: header, optional sidebar, main content area with card/grid widgets.</li>
+	<li>Widgets to implement: 1) Summary KPIs, 2) Recent activity list, 3) Time-series charts, 4) Notifications/alerts.</li>
+	<li>Data fetching: integrate with APIs /api/dashboard/summary, /api/dashboard/activity, /api/dashboard/charts. Implement loading and error states per widget.</li>
+	<li>Role-based visibility: hide specific widgets for non-admins using existing auth/permissions service.</li>
+	<li>Accessibility: keyboard navigation, ARIA attributes, focus management, and WCAG 2.1 AA color contrast.</li>
+	<li>Responsive layout: mobile (single column), tablet (2 columns), desktop (3+ columns) per design mocks.</li>
+	<li>Client-side caching with a configurable TTL (suggested 5 minutes) and a manual refresh control for charts.</li>
+	<li>Telemetry: emit events for widget interactions (clicks, refreshes, filter usage).</li>
+	<li>Tests: unit tests for components, integration tests for API interactions, and one end-to-end test covering page load and widget rendering.</li>
+	<li>Storybook: add stories for each major widget if project uses Storybook.</li>
+</ul>
+
+
+<p>Non-functional Requirements:</p>
+<ul class="alternate" type="square">
+	<li>Performance: aim for meaningful paint &lt;1.5s on standard connection.</li>
+	<li>Error handling: show friendly error card per widget with retry option.</li>
+</ul>
+
+
+<p>Acceptance Criteria:<br/>
+1) Dashboard page renders and matches approved designs.<br/>
+2) Widgets fetch and display data from specified APIs and show loading/error states.<br/>
+3) Role-based visibility enforced per permissions matrix.<br/>
+4) Page is responsive and passes basic accessibility checks.<br/>
+5) Unit tests added with minimum 80% coverage for new components; at least one passing e2e test.<br/>
+6) Storybook stories available for major widgets (if applicable).</p>
+
+<p>Dependencies:</p>
+<ul class="alternate" type="square">
+	<li>Backend APIs: /api/dashboard/* available or mocked.</li>
+	<li>Auth/permissions service for role checks.</li>
+	<li>Design mockups (attach to ticket) and any design system tokens.</li>
+</ul>
+
+
+<p>Notes / Next Steps:</p>
+<ul class="alternate" type="square">
+	<li>Attach design mockups and indicate priority, desired due date, and assignee.</li>
+	<li>If APIs are not ready, implement mocks and coordinate with backend team for integration.</li>
+</ul>
+
+
+<p>Please provide: design files or links, priority, assignee (if known), and target due date.</p>
+            <br/>
+        </td>
+    </tr>
+    </table>
+
+Generated at Sat Sep 05 12:13:09 UTC 2026 by santosh barad using Jira 1001.0.0-SNAPSHOT#100294-rev:82b018affa468e58f284fbe4df33536469d757df.
+
+</body>
+</html>

@@ -1,0 +1,183 @@
+{
+  "name": "01_Fetch_Jira_Ticket",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Trigger",
+        "height": 304,
+        "width": 288
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -944,
+        -240
+      ],
+      "typeVersion": 1,
+      "id": "80af800d-8165-4ae4-89d3-17a6fa622988",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -576,
+        -224
+      ],
+      "id": "2415c8c4-f3a8-4832-8447-ba91847f40b8",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -560,
+        -32
+      ],
+      "id": "9ebadf0a-37e0-4efe-94ec-737aa0f3d58d",
+      "name": "Brain",
+      "credentials": {
+        "openAiApi": {
+          "id": "kOwMhRxcrda0m77U",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        -416,
+        -16
+      ],
+      "id": "b47eb702-b3c5-4f40-a814-6276bcb19206",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "issueKey": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Issue_Key', ``, 'string') }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.jiraTool",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        -48
+      ],
+      "id": "fec6cb48-170a-4b25-9baa-d9780115af63",
+      "name": "Get an issue in Jira Software",
+      "credentials": {
+        "jiraSoftwareCloudApi": {
+          "id": "QqGlUliWG1fSi1X9",
+          "name": "Jira SW Cloud account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "public": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -880,
+        -128
+      ],
+      "id": "0ae8b152-db02-49fc-a1be-3c905cca081e",
+      "name": "When chat message received",
+      "webhookId": "c8d1ecf1-1bf9-4599-a3fb-88b63b381156"
+    },
+    {
+      "parameters": {
+        "content": "## Action\n\n**Double click** to edit me. [Guide](https://docs.n8n.io/workflows/components/sticky-notes/)"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -144,
+        -112
+      ],
+      "typeVersion": 1,
+      "id": "8051c64e-9a63-45b9-b164-2433e5e8f47e",
+      "name": "Sticky Note1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Brain": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get an issue in Jira Software": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        []
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "fd98e3a6-2591-4c6c-a500-8fb153a60a19",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "4ca95f3fa67ea96eeb4a12b4214156dc0cafab38543f8b23440af7cf7b21e16b"
+  },
+  "nodeGroups": [],
+  "id": "yVD8RL6Jn61Ml7OH",
+  "tags": []
+}

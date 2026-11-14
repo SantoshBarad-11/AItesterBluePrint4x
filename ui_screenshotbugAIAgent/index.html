@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>File a bug from a screenshot · AITester4x</title>
+    <meta
+      name="description"
+      content="Drop a screenshot and AITester4x drafts a complete bug report and files it in Jira automatically."
+    />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#bug-form">Skip to the form</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 7.6A2.6 2.6 0 0 1 6.6 5h10.8A2.6 2.6 0 0 1 20 7.6v8.8A2.6 2.6 0 0 1 17.4 19H6.6A2.6 2.6 0 0 1 4 16.4z" />
+              <circle cx="12" cy="12" r="3.1" />
+            </svg>
+          </span>
+          <span class="brand-text">
+            <span class="brand-name">AITester4x</span>
+            <span class="brand-sub">Screenshot &rarr; Bug Report</span>
+          </span>
+        </div>
+
+        <button class="ghost-btn" id="open-settings" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <path d="M5 7h14M5 12h14M5 17h14" />
+            <circle cx="9" cy="7" r="2" />
+            <circle cx="15" cy="12" r="2" />
+            <circle cx="8" cy="17" r="2" />
+          </svg>
+          Settings
+        </button>
+      </div>
+    </header>
+
+    <div class="wrap">
+      <div class="banner banner-warn" id="config-banner" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <path d="M12 9v4M12 17h.01M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" />
+        </svg>
+        <div>
+          <strong>No n8n endpoint configured.</strong>
+          <span id="config-banner-text">Set <code>N8N_BASE_URL</code> in your Vercel project, then redeploy.</span>
+        </div>
+        <button class="ghost-btn" id="recheck-config" type="button">Re-check</button>
+      </div>
+    </div>
+
+    <main class="wrap layout">
+      <section class="card" aria-labelledby="form-title">
+        <div class="card-head">
+          <h1 id="form-title">File a bug from a screenshot</h1>
+          <p class="card-sub">
+            Drop the screenshot. Everything else is optional, but logs and steps make the draft sharper.
+          </p>
+        </div>
+
+        <form id="bug-form" novalidate>
+          <div class="field">
+            <div class="label-row">
+              <label class="label" for="file-input">Screenshot</label>
+              <span class="badge badge-required">Required</span>
+            </div>
+
+            <label class="dropzone" id="dropzone" for="file-input">
+              <input
+                class="sr-only"
+                id="file-input"
+                type="file"
+                accept=".jpg, .jpeg, .png, .webp, .gif,image/jpeg,image/png,image/webp,image/gif"
+              />
+              <span class="dropzone-art" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 16V4" />
+                  <path d="m7.5 8.5 4.5-4.5 4.5 4.5" />
+                  <path d="M4 15v3.4A1.6 1.6 0 0 0 5.6 20h12.8a1.6 1.6 0 0 0 1.6-1.6V15" />
+                </svg>
+              </span>
+              <span class="dropzone-title">Drop your screenshot here</span>
+              <span class="dropzone-sub">or <span class="link-look">browse files</span> &middot; PNG, JPG, WEBP, GIF &middot; up to 10&nbsp;MB</span>
+            </label>
+
+            <div class="preview" id="preview" hidden>
+              <img class="preview-img" id="preview-img" alt="Preview of the selected screenshot" />
+              <div class="preview-meta">
+                <p class="preview-name" id="preview-name"></p>
+                <p class="preview-size" id="preview-size"></p>
+              </div>
+              <button class="ghost-btn" id="remove-file" type="button">Remove</button>
+            </div>
+
+            <p class="field-error" id="err-field-0" hidden></p>
+          </div>
+
+          <div class="field">
+            <div class="label-row">
+              <label class="label" for="field-input-1">Error logs</label>
+              <span class="badge">Optional</span>
+            </div>
+            <textarea
+              id="field-input-1"
+              rows="4"
+              placeholder="Paste any error text or console/log output"
+            ></textarea>
+          </div>
+
+          <div class="field">
+            <div class="label-row">
+              <label class="label" for="field-input-2">Steps you took</label>
+              <span class="badge">Optional</span>
+            </div>
+            <textarea
+              id="field-input-2"
+              rows="3"
+              placeholder="e.g. open the url and see this"
+            ></textarea>
+          </div>
+
+          <div class="field">
+            <div class="label-row">
+              <span class="label" id="severity-label">Severity</span>
+              <span class="badge">Optional</span>
+            </div>
+            <div class="segmented" role="radiogroup" aria-labelledby="severity-label">
+              <label class="seg">
+                <input type="radio" name="severity" value="S0 Blocker" />
+                <span class="seg-body"><i class="dot dot-s0" aria-hidden="true"></i>S0 Blocker</span>
+              </label>
+              <label class="seg">
+                <input type="radio" name="severity" value="S1 Critical" />
+                <span class="seg-body"><i class="dot dot-s1" aria-hidden="true"></i>S1 Critical</span>
+              </label>
+              <label class="seg">
+                <input type="radio" name="severity" value="S2 Major" />
+                <span class="seg-body"><i class="dot dot-s2" aria-hidden="true"></i>S2 Major</span>
+              </label>
+              <label class="seg">
+                <input type="radio" name="severity" value="S3 Minor" />
+                <span class="seg-body"><i class="dot dot-s3" aria-hidden="true"></i>S3 Minor</span>
+              </label>
+              <label class="seg">
+                <input type="radio" name="severity" value="S4 Trivial" />
+                <span class="seg-body"><i class="dot dot-s4" aria-hidden="true"></i>S4 Trivial</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="label-row">
+              <label class="label" for="field-input-4">Environment</label>
+              <span class="badge">Optional</span>
+            </div>
+            <input
+              id="field-input-4"
+              type="text"
+              placeholder="e.g. Chrome 141 / staging / macOS"
+              autocomplete="off"
+            />
+          </div>
+
+          <div class="actions">
+            <button class="primary-btn" id="submit-btn" type="submit">
+              <span class="spinner" aria-hidden="true"></span>
+              <span class="btn-label">Draft &amp; file bug</span>
+            </button>
+            <p class="status" id="form-status" role="status" aria-live="polite"></p>
+          </div>
+        </form>
+      </section>
+
+      <aside class="aside">
+        <div class="card aside-card">
+          <h2 class="aside-title">What happens next</h2>
+          <ol class="steps">
+            <li>
+              <span class="step-num">1</span>
+              <div>
+                <strong>The AI reads your screenshot</strong>
+                <p>DeepSeek V4.1 Flash inspects the image together with your logs, steps and environment.</p>
+              </div>
+            </li>
+            <li>
+              <span class="step-num">2</span>
+              <div>
+                <strong>A structured report is drafted</strong>
+                <p>Title, preconditions, numbered steps, expected vs actual, visual details, severity and priority.</p>
+              </div>
+            </li>
+            <li>
+              <span class="step-num">3</span>
+              <div>
+                <strong>A Jira bug is created</strong>
+                <p>The issue is filed in your project and the screenshot is attached to it automatically.</p>
+              </div>
+            </li>
+          </ol>
+
+          <div class="pipeline" aria-label="Workflow pipeline">
+            <span class="chip">Screenshot</span>
+            <span class="chip-arrow" aria-hidden="true">&rarr;</span>
+            <span class="chip">Vision model</span>
+            <span class="chip-arrow" aria-hidden="true">&rarr;</span>
+            <span class="chip">JSON schema</span>
+            <span class="chip-arrow" aria-hidden="true">&rarr;</span>
+            <span class="chip chip-accent">Jira issue</span>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <p>AITester4x &middot; automated bug intake powered by n8n</p>
+      </div>
+    </footer>
+
+    <section class="result" id="success-panel" hidden tabindex="-1" aria-labelledby="success-title">
+      <div class="card result-card">
+        <span class="result-icon result-ok" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m5 12.5 4.5 4.5L19 7.5" />
+          </svg>
+        </span>
+        <h2 id="success-title">Bug report filed</h2>
+        <p class="result-sub">
+          Your screenshot reached the n8n workflow. The AI is drafting the report and creating the Jira issue &mdash;
+          it will appear in the project in a few seconds.
+        </p>
+        <dl class="summary" id="success-summary"></dl>
+        <button class="primary-btn" id="file-another" type="button">File another bug</button>
+      </div>
+    </section>
+
+    <section class="result" id="error-panel" hidden tabindex="-1" aria-labelledby="error-title">
+      <div class="card result-card">
+        <span class="result-icon result-fail" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 7v6M12 17h.01" />
+            <circle cx="12" cy="12" r="9" />
+          </svg>
+        </span>
+        <h2 id="error-title">Could not submit</h2>
+        <p class="result-sub" id="error-message"></p>
+        <pre class="error-detail" id="error-detail" hidden></pre>
+        <button class="primary-btn" id="retry" type="button">Back to the form</button>
+      </div>
+    </section>
+
+    <dialog class="settings-dialog" id="settings-dialog" aria-labelledby="settings-title">
+      <h2 id="settings-title">Connection</h2>
+      <p class="settings-sub">
+        This page posts your screenshot to a small serverless function, which forwards it to the n8n form webhook.
+      </p>
+      <dl class="summary summary-tight" id="settings-summary"></dl>
+      <div class="dialog-actions">
+        <button class="ghost-btn" id="test-connection" type="button">Test connection</button>
+        <button class="primary-btn primary-btn-sm" id="close-settings" type="button">Close</button>
+      </div>
+      <p class="settings-hint">
+        Change the target with the <code>N8N_BASE_URL</code> or <code>N8N_FORM_URL</code> environment variable in your
+        Vercel project, then redeploy.
+      </p>
+    </dialog>
+
+    <noscript>
+      <div class="wrap">
+        <div class="banner banner-warn">This form needs JavaScript to compress and upload your screenshot.</div>
+      </div>
+    </noscript>
+
+    <script src="app.js" defer></script>
+  </body>
+</html>

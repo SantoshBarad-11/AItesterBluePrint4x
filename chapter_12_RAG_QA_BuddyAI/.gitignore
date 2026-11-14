@@ -1,0 +1,18 @@
+# Python
+backend/.venv/
+__pycache__/
+*.pyc
+backend/.data/
+backend/.env
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+
+# Qdrant snapshots / local volumes
+docker/volumes/
+*.snapshot
+
+# Vercel CLI project link (created by `vercel deploy`)
+.vercel/
+frontend/.vercel/

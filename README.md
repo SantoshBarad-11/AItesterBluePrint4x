@@ -9,7 +9,8 @@ A blueprint / framework for AI-driven testing workflows. This repo contains a st
 │   └── ANTI-HALLUCINATION.rules.md # Strict verification rules for QA prompts
 ├── chapter_02_Prompt_Eng/          # Prompt engineering curriculum
 │   ├── 00_Task1.md                 # Sample task: Salesforce login Selenium code
-│   ├── 01_RICE_POT_Template.md     # RICE POT prompt framework (role/instructions/context/example/params/output/tone)
+│   ├── 01_RICE_POT_Template.md 
+    # RICE POT prompt framework (role/instructions/context/example/params/output/tone)
 │   ├── 02_RICEPOT_*_VWO_*.md       # RICEPOT prompts for VWO login test plan & test cases
 │   ├── 03_RICEPOT_Prompt_10_VWO_Login_Test_Cases.md
 │   ├── prompt_templates/           # Reusable prompt templates
